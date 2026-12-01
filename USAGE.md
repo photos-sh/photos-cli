@@ -641,8 +641,17 @@ otherwise, or with --mask its mask, which `photos erase --mask` takes to
 remove the object. Each line of output gives the model's score, 0 to 1: how
 well it thinks the mask fits.
 
-When nothing is found at the points the file fails. Edges are softer than
-remove-background's on large photos, and hair is not followed.
+The model can see two objects where you mean one, such as a bottle in
+front of its gift box, and leave a faint line where they meet. --single
+treats everything selected as one object: that line and gaps narrower than
+about 12 pixels on a 2000 pixel photo are closed, and the inside is made
+opaque; the outline stays where it was. Edges are softer than
+remove-background's on large photos: --hardness makes them crisper, down to
+about a pixel wide at 100 (give it with --single when the selection holds
+more than one part), --shift moves the outline, in pixels (inward when
+negative), and --smooth irons out its ripples. Hair is not followed.
+
+When nothing is found at the points the file fails.
 
 Inputs are files, directories (searched for images; --recursive goes below
 them) and - for standard input. Each result is written beside its source as
@@ -660,6 +669,7 @@ sent a few at once (--parallel); one failing does not stop the others.
 | `--exclude x,y` | a point that must stay outside the selection, as x,y; repeatable |
 | `--force` | replace files that exist |
 | `--format format` | output format: png, jpg, webp or avif (default: png) |
+| `--hardness amount` | make the edge crisper by this amount, 0 to 100 (about a pixel wide at 100); give it with --single when the selection holds more than one part |
 | `--mask` | write the greyscale mask instead of the cutout |
 | `--out-dir directory` | write the results into this directory, created if missing, as \<name>.\<ext> |
 | `-o, --output file` | write the result to this file, or - for standard output (one input only) |
@@ -669,12 +679,16 @@ sent a few at once (--parallel); one failing does not stop the others.
 | `--point x,y` | a point on the object, as x,y in pixels from the top-left corner; repeatable |
 | `--quality 1-100` | JPEG, WebP or AVIF quality, 1-100 |
 | `--recursive` | search directories below the ones named, keeping the layout in --out-dir |
+| `--shift pixels` | move the outline by this many pixels, -10 to 10: inward when negative, outward when positive |
+| `--single` | treat everything selected as one object: close the faint line the model can leave where two objects meet (a bottle and its box) and make the inside opaque |
+| `--smooth amount` | iron out ripples in the outline by this amount, 0 to 10; from about 4 it rounds small corners |
 | `--suffix text` | the text added to each name instead of the command's own; may be empty |
 
 ```sh
 photos select --point 420,310 desk.jpg
 photos select --point 420,310 --point 440,300 --exclude 600,120 --pick largest --crop -o lamp.png desk.jpg
 photos select --box 100,80,400,300 --mask -o lamp-mask.png desk.jpg && photos erase --mask lamp-mask.png desk.jpg
+photos select --box 150,130,1570,1630 --single --hardness 100 bottle-and-box.jpg
 ```
 
 ## photos blur-faces

@@ -512,20 +512,34 @@ otherwise, or with --mask its mask, which ` + "`photos erase --mask`" + ` takes 
 remove the object. Each line of output gives the model's score, 0 to 1: how
 well it thinks the mask fits.
 
-When nothing is found at the points the file fails. Edges are softer than
-remove-background's on large photos, and hair is not followed.
+The model can see two objects where you mean one, such as a bottle in
+front of its gift box, and leave a faint line where they meet. --single
+treats everything selected as one object: that line and gaps narrower than
+about 12 pixels on a 2000 pixel photo are closed, and the inside is made
+opaque; the outline stays where it was. Edges are softer than
+remove-background's on large photos: --hardness makes them crisper, down to
+about a pixel wide at 100 (give it with --single when the selection holds
+more than one part), --shift moves the outline, in pixels (inward when
+negative), and --smooth irons out its ripples. Hair is not followed.
+
+When nothing is found at the points the file fails.
 
 ` + fmt.Sprintf(filesLong, "-selected"),
 		Examples: []string{
 			"photos select --point 420,310 desk.jpg",
 			"photos select --point 420,310 --point 440,300 --exclude 600,120 --pick largest --crop -o lamp.png desk.jpg",
 			"photos select --box 100,80,400,300 --mask -o lamp-mask.png desk.jpg && photos erase --mask lamp-mask.png desk.jpg",
+			"photos select --box 150,130,1570,1630 --single --hardness 100 bottle-and-box.jpg",
 		},
 		Flags: func(fs *flag.FlagSet) {
 			fs.Var(&points, "point", "a point on the object, as `x,y` in pixels from the top-left corner; repeatable")
 			fs.Var(&excludes, "exclude", "a point that must stay outside the selection, as `x,y`; repeatable")
 			fs.StringVar(&box, "box", "", "a box around the object, as `x,y,w,h` in pixels from the top-left corner")
 			fs.StringVar(&o.Pick, "pick", "", "`which` of the model's answers: auto (the surest), smallest (the part pointed at) or largest (the whole it belongs to) (default: auto)")
+			fs.BoolVar(&o.Single, "single", false, "treat everything selected as one object: close the faint line the model can leave where two objects meet (a bottle and its box) and make the inside opaque")
+			fs.Float64Var(&o.Smooth, "smooth", 0, "iron out ripples in the outline by this `amount`, 0 to 10; from about 4 it rounds small corners")
+			fs.Float64Var(&o.Shift, "shift", 0, "move the outline by this many `pixels`, -10 to 10: inward when negative, outward when positive")
+			fs.Float64Var(&o.Hardness, "hardness", 0, "make the edge crisper by this `amount`, 0 to 100 (about a pixel wide at 100); give it with --single when the selection holds more than one part")
 			fs.BoolVar(&o.Mask, "mask", false, "write the greyscale mask instead of the cutout")
 			fs.BoolVar(&o.Crop, "crop", false, "crop to the object")
 			fs.IntVar(&o.Padding, "padding", 0, "margin around the object when cropping, in `pixels`")

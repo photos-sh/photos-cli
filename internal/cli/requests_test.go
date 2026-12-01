@@ -123,6 +123,9 @@ func TestEachCommandMakesItsRequest(t *testing.T) {
 			"background=white&box=1%2C2%2C5%2C4&crop=true&exclude=1%2C1&exclude=7%2C7&format=jpg&padding=8&pick=largest&point=4%2C3&point=5.5%2C2&quality=90",
 			[]string{"image=a.png"}, nil},
 		{"select --box 0,0,5,4 --mask a.png", "POST", "/v1/select", "box=0%2C0%2C5%2C4&mask=true", []string{"image=a.png"}, nil},
+		{"select --box 0,0,5,4 --single --smooth 2 --shift -1.5 --hardness 100 a.png", "POST", "/v1/select",
+			"box=0%2C0%2C5%2C4&hardness=100&shift=-1.5&single=true&smooth=2", []string{"image=a.png"}, nil},
+		{"select --box 0,0,5,4 --shift 0 --hardness 0 --smooth 0 a.png", "POST", "/v1/select", "box=0%2C0%2C5%2C4", []string{"image=a.png"}, nil},
 
 		{"blur-faces a.png", "POST", "/v1/blur-faces", "", []string{"image=a.png"}, nil},
 		{"blur-faces --mode fill --strength 80 --padding 0 --color #202020 --min-score 0.4 --format jpg --quality 88 a.png", "POST", "/v1/blur-faces",

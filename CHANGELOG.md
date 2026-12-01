@@ -7,6 +7,24 @@ codes and the shape of `--json` output are part of what a version promises.
 
 ## Unreleased
 
+## 1.6.0 (2026-11-30)
+
+### Added
+
+- `select --single` treats everything selected as one object: the faint line
+  the model can leave where two objects meet (a bottle in front of its gift
+  box), and gaps narrower than about 12 pixels on a 2000 pixel photo, are
+  closed, and the inside is made opaque. `select` also takes
+  remove-background's `--smooth` (0 to 10), `--shift` (-10 to 10 pixels) and
+  `--hardness` (0 to 100). Without these flags the request is what it was.
+  The values are not checked here: the service refuses one out of range and
+  says which. A `select` job takes them as `--param single=true`. They need
+  the API of 30 November 2026.
+
+### Changed
+
+- Built with photos-go 1.5.0 (for the new fields of `SelectOptions`).
+
 ## 1.5.0 (2026-11-24)
 
 ### Added

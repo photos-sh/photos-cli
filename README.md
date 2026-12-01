@@ -165,6 +165,7 @@ photos restore-faces grandmother.jpg              # grandmother-restored.jpg
 # One object, by pointing at it; its mask is what erase takes
 photos select --point 420,310 desk.jpg            # desk-selected.png
 photos select --point 420,310 --mask -o lamp.png desk.jpg
+photos select --box 150,130,1570,1630 --single --hardness 100 bottle-and-box.jpg
 photos erase --mask lamp.png desk.jpg
 
 # Faces and identity photos
